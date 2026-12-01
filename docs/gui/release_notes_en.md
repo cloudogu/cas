@@ -9,6 +9,7 @@ Technical details on a release can be found in the corresponding [Changelog](htt
 ## [v8.0.3-5] - 2026-11-27
 ### Fixed
 - send different mails for technical accounts and personal access tokens
+- the activation of multifactor authentication is now configured via global config
 
 ## [v8.0.3-4] - 2026-11-25
 ### Fixed
