@@ -6,6 +6,8 @@ Technical details on a release can be found in the corresponding [Changelog](htt
 
 ## [Unreleased]
 
+## [v8.0.5-1] - 2026-12-08
+
 ## [v8.0.3-5] - 2026-11-27
 ### Fixed
 - send different mails for technical accounts and personal access tokens
