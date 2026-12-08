@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v8.0.5-1] - 2026-12-08
+### Security
+- Update Apereo CAS to [8.0.5](https://apereo.github.io/2026/12/04/vuln/).
+
 ## [v8.0.3-5] - 2026-11-27
 ### Fixed
 - send different mails for robots and pats
+- multifactor activation is configured by `_global/2fa/activate` now instead of a duplicated configuration in `cas/2fa/activate` AND `usermgt/2fa/activate`
 
 ## [v8.0.3-4] - 2026-11-25
 ### Fixed

@@ -74,9 +74,9 @@ def componentStages = { group ->
     }
 
     group.stage('Component Build') {
-        runMakeInGoContainer("install-yq")
+        def dogu = readJSON file: 'dogu.json'
         docker.withRegistry('https://registry.cloudogu.com/', 'cesmarvin-setup') {
-            sh "make docker-build"
+            sh "DOCKER_BUILDKIT=1 docker build . -t '${dogu.Image}:${dogu.Version}'"
         }
     }
 
@@ -152,7 +152,7 @@ def componentStages = { group ->
 
     if (pipe.gitflow.isReleaseBranch()) {
         group.stage('Push Component Chart to Harbor') {
-            sh "make helm-package"
+            runMakeInGoContainer("helm-package")
 
             def componentChartFile = sh(returnStdout: true, script: "ls -1t ${componentChartTargetDir}/*.tgz 2>/dev/null | head -n 1").trim()
             if (!componentChartFile) {

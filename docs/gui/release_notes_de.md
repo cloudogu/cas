@@ -6,9 +6,12 @@ Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https
 
 ## [Unreleased]
 
+## [v8.0.5-1] - 2026-12-08
+
 ## [v8.0.3-5] - 2026-11-27
 ### Fixed
 - Unterschiedliche E-Mails beim Ablauf von persönlichen Zugriffschlüsseln und technischen Konten
+- Das Aktivieren der Zwei-Faktorauthentifizierung erfolgt nun über die globale Konfiguration
 
 ## [v8.0.3-4] - 2026-11-25
 ### Fixed
