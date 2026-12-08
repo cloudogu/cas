@@ -152,7 +152,7 @@ def componentStages = { group ->
 
     if (pipe.gitflow.isReleaseBranch()) {
         group.stage('Push Component Chart to Harbor') {
-            sh "make helm-package"
+            runMakeInGoContainer("helm-package")
 
             def componentChartFile = sh(returnStdout: true, script: "ls -1t ${componentChartTargetDir}/*.tgz 2>/dev/null | head -n 1").trim()
             if (!componentChartFile) {
