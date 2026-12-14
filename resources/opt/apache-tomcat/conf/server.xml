@@ -36,8 +36,12 @@
   -->
   <Service name="Catalina">
 
+    <!-- All dogus share one host, so the browser sends the cookies of every dogu to CAS as well.
+         Tomcat's default of 8 KiB for the request line plus headers is too small for that
+         ("Request header is too large"). 32 KiB = nginx default header budget (large_client_header_buffers 4 8k). -->
     <Connector port="8080" protocol="HTTP/1.1"
                connectionTimeout="20000"
+               maxHttpHeaderSize="32768"
                redirectPort="8443" />
 
     <Engine name="Catalina" defaultHost="localhost">
