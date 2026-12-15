@@ -2,11 +2,17 @@
 
 Im Folgenden finden Sie die Release Notes für das CAS-Dogu. 
 
-Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/docs/dogus/cas/CHANGELOG/).
+Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/ecosystem/operations-manual/dogus/cas/changelog).
 
 ## [Unreleased]
 
+## [v8.0.5-2] - 2026-12-15
+### Fixed
+- Die Anmeldung schlägt nicht mehr mit dem Fehler „400 – Request header is too large“ fehl, wenn der Browser viele Cookies anderer Dogus mitschickt
+
 ## [v8.0.5-1] - 2026-12-08
+### Security
+- Apereo CAS auf 8.0.5 aktualisiert
 
 ## [v8.0.3-5] - 2026-11-27
 ### Fixed
