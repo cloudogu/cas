@@ -6,7 +6,13 @@ Technical details on a release can be found in the corresponding [Changelog](htt
 
 ## [Unreleased]
 
+## [v8.0.5-2] - 2026-12-15
+### Fixed
+- Login no longer fails with the error "400 – Request header is too large" when the browser sends many cookies from other dogus
+
 ## [v8.0.5-1] - 2026-12-08
+### Security
+- Update Apereo CAS to 8.0.5
 
 ## [v8.0.3-5] - 2026-11-27
 ### Fixed
