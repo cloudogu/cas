@@ -6,8 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [v8.0.5-2] - 2026-12-15
 ### Fixed
-- Raise Tomcat's request header limit (`maxHttpHeaderSize`) from the default 8 KiB to 32 KiB, the header budget of the nginx default.
+- [#411] Raise Tomcat's request header limit (`maxHttpHeaderSize`) from the default 8 KiB to 32 KiB, the header budget of the nginx default.
   All dogus share one host, so the browser sends the cookies of every dogu to CAS as well; with many cookies, logins failed with "400 – Request header is too large".
 
 ## [v8.0.5-1] - 2026-12-08
