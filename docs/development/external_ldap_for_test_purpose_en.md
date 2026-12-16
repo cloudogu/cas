@@ -1,4 +1,4 @@
-# Connecting an External LDAP Using docker-sample-ldap as an Example
+# External LDAP for Testing
 This documentation describes how an external LDAP can be set up in the ecosystem for local testing.
 
 In CES Multinode, a simple OpenLDAP pod can be started in the `ecosystem` namespace for local tests.

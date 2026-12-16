@@ -1,4 +1,4 @@
-# CAS als OAuth/OIDC Provider benutzen
+# CAS als OAuth/OIDC-Provider
 
 CAS bietet OAuth/OIDC als Protokoll zur Authentifizierung samt SSO/SSL an. 
 Im Folgenden werden die Spezifikation des OAuth Protokolls in CAS beschrieben.

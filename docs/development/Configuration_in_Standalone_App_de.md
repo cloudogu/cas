@@ -1,13 +1,12 @@
-# Verwendung von Werten aus der Konfiguration in Standalone-App
+# CAS-Standalone konfigurieren
 
 Die rechtlichen URLs für das Impressum, die Nutzungsbedingungen und die Datenschutzrichtlinie sowie der Text, der
 bei einem Klick auf den Passwort-Vergessen-Button angezeigt wird, werden in der Konfiguration des CES definiert. Beim Start des
 Dogus werden die Werte aus der Konfiguration ausgelesen und entsprechend gesetzt.
 
 Wenn das CAS als Standalone-App außerhalb des CES gebaut und gestartet wird, können die URLs und der Hinweistext für ein
-vergessenes Passwort in einer Property-Datei angegeben werden. Hierzu muss im Verzeichnis 
-app/src/main/resources eine Properties-Datei mit dem Namen `custom_messages.properties` angelegt werden. In dieser
-Datei können dann folgende Werte definiert werden:
+vergessenes Passwort in `app/src/main/resources/custom_messages.properties` angegeben werden. Die Datei unterstützt
+folgende Schlüssel:
 
 - `legal.url.terms.of.service` - Definiert die URL für die Nutzungsbedingungen 
 - `legal.url.imprint` - Definiert die URL für das Impressum
@@ -25,6 +24,6 @@ forgot.password.text=Contact your admin
 
 ### Java Compiler Level stimmt nicht mit der Version des installierten Java Projekts überein
 CAS ist ein Gradle-Projekt. Gradle verwendet NICHT das aktuell konfigurierte IntelliJ SDK und muss separat konfiguriert werden.
-Wenn IntelliJ eine Fehlermeldung wie *Aktuelle Java-Version 15 stimmt nicht mit der erforderlichen Java-Version 11 überein* meldet, navigier zu
-"Einstellungen" > "Build, Execution, Deployment" > "Build Tools" > Gradle und wähle das richtige SDK (derzeit Java 11) aus.
+Wenn IntelliJ einen Versionskonflikt meldet, wähle unter
+**Einstellungen > Build, Execution, Deployment > Build Tools > Gradle** für die Gradle-JVM ein Java-25-SDK aus.
 ![sdk für gradle konfigurieren](figures/gradle_java_sdk.png)

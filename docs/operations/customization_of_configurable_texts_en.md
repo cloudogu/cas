@@ -1,12 +1,12 @@
 # Customizing Configurable Texts
-Certain text fields for messages and custom URLs can be customized in the CAS Dogu via etcd keys.
+Use the Dogu configuration keys in the `cas-config` ConfigMap to customize messages and URLs.
 These keys are not included in the default CAS configuration. Setting the keys ensures that the UI elements are rendered in the first place. If the keys are not set, certain UI elements are not displayed.
 
 The configurable keys include the URLs for **Terms of Service**, **Imprint**, and **Privacy Policy**, as well as a text that is displayed when the `Forgot password` button is clicked (the `Forgot password` button is hidden in the default configuration. Setting the text also enables the button in the UI).
 
 ## Configuration of Legal Links
 In the default configuration of the CAS Dogu, no legal links are displayed on the login page. However, links for **Terms of Service**, **Imprint**, and **Privacy Policy** can be stored.
-Setting the etcd keys also activates the corresponding UI elements in the footer of the login form.
+The Dogu configuration keys control which links appear in the footer of the login form.
 
 * ``kubectl edit -n ecosystem configmap cas-config``
 * ```yaml
@@ -42,6 +42,6 @@ and a value has been assigned to the configuration key.
 * ``kubectl edit -n ecosystem configmap cas-config``
 * ```yaml
     data:
-      config.yaml:
+      config.yaml: |
         forgot_password_text: "Your text..."
   ```

@@ -31,8 +31,8 @@ are required for the general activation of password management.
 * `cas.authn.pm.core.enabled=true` - with the value `true`, indicates that password management is enabled.
 * `cas.authn.pm.core.password-policy-pattern` - the password policy is defined here in the form of a regular expression.
   The regular expression is assembled by CAS at startup. The individual rules, which characters
-  must be included and what length the password must have, can be configured via etcd entries. For details,
-  see the section [Configuration of Password Rules in etcd](#configuration-of-password-rules).
+  must be included and what length the password must have, are configured in the `global-config` ConfigMap.
+  See [Configuration of Password Rules](#configuration-of-password-rules) for details.
 
 For the user to be able to change their password directly in LDAP via CAS, the corresponding LDAP properties
 for password management must be set. These properties can reference the values of the general LDAP properties.
@@ -51,20 +51,20 @@ for password management must be set. These properties can reference the values o
 * cas.authn.pm.ldap[0].bind-credential - the login information (the password) that is to be used for the connection to LDAP.
 
 In addition to the general email setup, the following properties must be set
-for sending the password reset link:
+for sending the password reset link. The Dogu configuration keys listed below are stored in the `cas-config` ConfigMap.
 
 * cas.authn.pm.reset.mail.attribute-name - specifies the name of the mail attribute in LDAP. This value is read from the
-  etcd entry `ldap/attribute_mail`.
+  Dogu configuration key `ldap/attribute_mail`.
 * cas.authn.pm.reset.mail.from - specifies the email address displayed as the sender of the email. This value
-  can be configured via the etcd entry `mail_sender`. If no value is specified, a default value
+  can be configured via the Dogu configuration key `mail_sender`. If no value is specified, a default value
   is used.
 * cas.authn.pm.reset.mail.subject - specifies the subject of the emails. This value can be configured via the
-  etcd entry `password_management/reset_password_subject`. If no value is specified, a
+  Dogu configuration key `password_management/reset_password_subject`. If no value is specified, a
   default value is used.
 * cas.authn.pm.reset.mail.text - specifies the text of the email. This value can be configured via the
-  etcd entry `password_management/reset_password_text`. It is mandatory that the
+  Dogu configuration key `password_management/reset_password_text`. It is mandatory that the
   text contains a `${url}` placeholder for the password reset link. Umlauts must be specified in encoded form.
-  If no value is specified in etcd, a default value is used.
+  If no value is configured, a default value is used.
 * cas.authn.pm.reset.expiration - defines the validity period of the password reset link. The value
   is specified using the `java.time.Duration` syntax.
 * cas.authn.pm.reset.security-questions-enabled - with `false`, indicates that no
@@ -72,9 +72,8 @@ for sending the password reset link:
 
 ### Disabling the Password Reset Function
 
-It is possible to disable the password reset function by setting a corresponding etcd entry.
-To disable the password reset function, the
-value `password_management/enable_password_reset_via_email` must be set to `false`.
+To disable the password reset function, set the Dogu configuration key
+`password_management/enable_password_reset_via_email` to `false` in the `cas-config` ConfigMap.
 
 Instead of the `Reset password` link, the `Forgot password` button is shown instead, provided
 that a value for the `forgot_password_text` entry is stored in the configuration. When a user clicks the `Forgot password` button,
@@ -82,7 +81,7 @@ the text stored under `forgot_password_text` is displayed.
 
 ## Configuration of Password Rules
 
-Certain rules for passwords can be activated in the ``global-config`` config map. Specifically, it can be configured whether a password
+Certain rules for passwords can be activated in the `global-config` ConfigMap. Specifically, it can be configured whether a password
 must contain certain characters and what minimum length a password must have.
 
 The respective rule can be activated for the following entries with the value `true`.
@@ -104,4 +103,4 @@ minimum length is 1.
 
 The values are applied after a restart of CAS.
 
-These values can be configured via `kubectl edit -n ecosystem Configmap global-config`.
+These values can be configured via `kubectl edit -n ecosystem configmap global-config`.

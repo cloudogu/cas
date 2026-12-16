@@ -1,4 +1,4 @@
-# Using CAS as an OAuth/OIDC Provider
+# CAS as an OAuth/OIDC Provider
 
 CAS provides OAuth/OIDC as a protocol for authentication including SSO/SSL.
 The following sections describe the specification of the OAuth protocol in CAS.

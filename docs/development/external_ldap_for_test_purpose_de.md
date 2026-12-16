@@ -1,4 +1,4 @@
-# Einen externen LDAP anbinden am Beispiel des docker-sample-ldap
+# Externer LDAP für Tests
 Diese Dokumentation beschreibt, wie ein externer LDAP zum lokalen Testen im EcoSystem eingerichtet werden kann.
 
 Im CES-Multinode kann für lokale Tests ein einfacher OpenLDAP-Pod im Namespace `ecosystem` gestartet werden.
