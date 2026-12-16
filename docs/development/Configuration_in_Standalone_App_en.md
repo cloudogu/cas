@@ -1,18 +1,15 @@
-# Use of values from the etcd in standalone app
+# Configure Standalone CAS
 
-The legal URLs for the masthead, terms of use, and privacy policy, as well as the text that will be
-displayed when the password-forget button is clicked are defined in the `etcd` of the CES. When starting the
-Dogus, the values are read from the etcd and set accordingly.
+The CES configuration defines the legal links for the imprint, terms of service, and privacy policy, as well as
+the message shown when a user clicks **Forgot password**. The CAS Dogu reads these values at startup.
 
-If the CAS is built and started as a standalone app outside the CES, the URLs and the hint text for a
-forgotten password can be specified in a property file. For this purpose, the directory
-app/src/main/resources with the name `custom_messages.properties`. In this
-file the following values can be defined:
+When building and running CAS as a standalone app outside CES, configure the legal links and the forgot-password
+message in `app/src/main/resources/custom_messages.properties`. The file supports the following keys:
 
 - `legal.url.terms.of.service` - Defines the URL for the terms of service.
-- `legal.url.imprint` - Defines the URL for the imprint
+- `legal.url.imprint` - Defines the URL for the imprint.
 - `legal.url.privacy.policy` - Defines the URL for the privacy policy
-- `forgot.password.text` - Defines the text that will be displayed when you click the password forget button
+- `forgot.password.text` - Defines the message shown when the user clicks **Forgot password**.
 
 A sample `custom_messages.properties` looks like this:
 ```
@@ -25,7 +22,6 @@ forgot.password.text=Contact your admin
 ## Troubleshooting
 
 ### Java compiler level does not match the version of the installed Java project
-CAS is a Gradle Project. Gradle does NOT use the currently configured SDK and needs to be configured separately. 
-If IntelliJ reports an errror like *Current Java version 15 does not match required Java version 11* go to
-"Settings" > "Build, Exceution, Deployment" > "Build Tools" > Gradle and select the correct SDK (currently Java 11).
+CAS uses Gradle, which has its own SDK setting in IntelliJ. If IntelliJ reports a version mismatch,
+select a Java 25 SDK for the Gradle JVM under **Settings > Build, Execution, Deployment > Build Tools > Gradle**.
 ![configure sdk for gradle](figures/gradle_java_sdk.png)

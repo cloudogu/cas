@@ -22,27 +22,20 @@ When using the Dogu template, the API credentials are **required even without 2F
 
 Usermgt does not currently require its own `pat/enabled` flag. Its startup script passes the credentials to the JVM system properties `cas.mfa.user` and `cas.mfa.password`, independently of whether TOTP is enabled. `PATResource` uses these properties for backend requests to CAS.
 
-### Example: Configuring the Dogus
+### Configuring the Dogus on Multinode
 
-The following commands apply to a Docker development environment with containers named `cas` and `usermgt`. Replace the username and password with your own values. `-e` encrypts the values stored in the Dogu configuration.
+Add `pat/enabled` to the normal CAS configuration in the `cas-config` ConfigMap. For a test with TOTP enabled, set `2fa/activate` in the `global-config` ConfigMap as shown in the [two-factor authentication guide](../operations/two_factor_authentication_en.md). This setting applies to the whole test system.
 
-```bash
-docker exec cas doguctl config pat/enabled true
-docker exec cas doguctl config --global 2fa/activate false
-docker exec cas doguctl config -e 2fa/api_user_name '<API-USER>'
-docker exec cas doguctl config -e 2fa/api_user_password '<API-PASSWORD>'
+| Configuration | Example values |
+| --- | --- |
+| `cas-config` ConfigMap | `pat/enabled: true`, optionally `pat/database_url` |
+| `global-config` ConfigMap | `2fa/activate: false` for the first test run, `true` for the second |
+| Sensitive CAS configuration | `2fa/api_user_name` and `2fa/api_user_password` |
+| Sensitive Usermgt configuration | The same API credentials, when testing management through the Usermgt interface |
 
-# Only required for management through Usermgt:
-docker exec usermgt doguctl config -e 2fa/api_user_name '<API-USER>'
-docker exec usermgt doguctl config -e 2fa/api_user_password '<API-PASSWORD>'
+Restart the affected Dogus after changing their configuration. At startup, CAS generates the TOTP keys under `2fa/encryption_key`, `2fa/signing_key`, and `2fa/scratch_codes/encryption_key` if TOTP is enabled and `2fa/encryption_key` has not yet been set. If other keys are missing while `2fa/encryption_key` already exists, the startup script does not automatically supply them. TOTP registrations are stored in `/etc/cas/gauth/gauths.json`.
 
-cesapp restart cas
-cesapp restart usermgt
-```
-
-For operation with 2FA, set the global `2fa/activate` key to `true` and restart CAS. At startup, CAS generates the TOTP keys under `2fa/encryption_key`, `2fa/signing_key`, and `2fa/scratch_codes/encryption_key` if TOTP is enabled and `2fa/encryption_key` has not yet been set. If other keys are missing while `2fa/encryption_key` already exists, the startup script does not automatically supply them. TOTP registrations are stored in `/etc/cas/gauth/gauths.json`. Interactive login requires a configured authenticator app; see [Two-factor authentication](../operations/two_factor_authentication_en.md).
-
-In the CAS Helm chart, the corresponding PAT values are `configuration.normal.pat.enabled` and `configuration.normal.pat.database_url`. Supply credentials through the sensitive configuration of the respective deployment environment. After configuration changes, restart the affected Dogus so that templates or JVM properties are updated.
+In the CAS Helm chart, the corresponding PAT values are `configuration.normal.pat.enabled` and `configuration.normal.pat.database_url`. Supply API credentials through the sensitive configuration of the respective deployment environment.
 
 ### Starting the CAS application directly
 
@@ -169,7 +162,7 @@ This example reads the current user's account through `GET /usermgt/api/account`
 
 ### 1. Prerequisites
 
-CAS requires `pat/enabled=true`, a reachable LDAP user, and technical API credentials. In the Dogu template, these come from the encrypted keys `2fa/api_user_name` and `2fa/api_user_password`, even when TOTP is disabled. Restart CAS after changes. Usermgt must be reachable and its configured CAS service URL must be allowed in CAS; its path must be covered by the scope `/usermgt`.
+Use the [Multinode configuration above](#configuring-the-dogus-on-multinode) and a user that CAS can resolve in LDAP. Usermgt must be reachable. Its CAS service URL must be registered in CAS, and its path must be covered by the scope `/usermgt`.
 
 Without 2FA, set `2fa/activate=false`. With 2FA, set `2fa/activate=true`; the CAS template then configures the GAuth bypass for the principal attribute `patAuthentication` with the value `true`. PAT login therefore requires no TOTP code. A fresh regular browser login with the user's password still requires TOTP. API credentials in Usermgt itself are needed for managing PATs through the interface, not for this Basic Auth request using an existing PAT.
 
