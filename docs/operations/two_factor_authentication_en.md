@@ -1,36 +1,35 @@
 # Two-Factor Authentication
 
-> ️⚠ **Warning**
->
-> This feature is **experimental** and may cause problems when accessing other Dogus or Dogu APIs, especially when Basic Auth is used.
-
-CAS supports two-factor authentication with TOTP (Time-based One-Time Password). After activation,
-all employees need an authenticator app such as Google Authenticator or Microsoft Authenticator to log in.
+CAS supports two-factor authentication with TOTP (Time-based One-Time Password). Once activated,
+all employees will need an authenticator app such as Google Authenticator or Microsoft Authenticator to log in.
 
 ## Activation
 
-The corresponding Dogu configuration key must be set to `true`. The Dogu must be restarted for the configuration to take effect.
+Open the `global-config` ConfigMap and set the global configuration key `2fa/activate` to `true`.
 
-``kubectl edit -n ecosystem configmap cas-config``
-`````yaml
-  data:
-    config.yaml: |
-      experimental:
-        totp:
-          activate:
-  `````
+```shell
+kubectl edit -n ecosystem configmap global-config
+```
+
+```yaml
+data:
+  config.yaml: |
+    2fa:
+      activate: true
+```
+
+Restart the CAS Dogu for the configuration to take effect.
 
 ## Deactivation
 
-If there are problems with two-factor authentication, the feature can be disabled. To do this, the corresponding
-Dogu configuration key must be set to `false`. Disabling it does not regenerate the internal encryption codes.
-The Dogu must be restarted for the configuration to take effect.
+If you encounter problems with two-factor authentication, set `2fa/activate` to `false` in the same ConfigMap.
+Disabling the feature does not regenerate the internal encryption codes.
 
-``kubectl edit -n ecosystem configmap cas-config``
 ```yaml
-  data:
-    config.yaml: |
-      experimental:
-        totp:
-          activate: false
+data:
+  config.yaml: |
+    2fa:
+      activate: false
 ```
+
+Restart the CAS Dogu for the configuration to take effect.

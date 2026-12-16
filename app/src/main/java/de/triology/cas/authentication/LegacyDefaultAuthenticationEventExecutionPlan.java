@@ -2,18 +2,13 @@ package de.triology.cas.authentication;
 
 import org.apereo.cas.authentication.handler.ByCredentialSourceAuthenticationHandlerResolver;
 import org.apereo.cas.authentication.handler.DefaultAuthenticationHandlerResolver;
-import org.apereo.cas.authentication.principal.PrincipalResolver;
-import org.apereo.cas.util.CollectionUtils;
 import org.apereo.cas.util.spring.beans.BeanSupplier;
 import lombok.NonNull;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 import org.jooq.lambda.Unchecked;
-import org.springframework.core.annotation.AnnotationAwareOrderComparator;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.apereo.cas.authentication.AuthenticationHandlerResolver;
@@ -22,13 +17,15 @@ import org.apereo.cas.authentication.AuthenticationHandler;
 import org.apereo.cas.authentication.AuthenticationTransaction;
 import org.apereo.cas.authentication.MultifactorAuthenticationHandler;
 import org.apereo.cas.authentication.AuthenticationException;
+import org.apereo.cas.authentication.Credential;
+import org.apereo.cas.authentication.credential.UsernamePasswordCredential;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import org.apereo.cas.multitenancy.TenantExtractor;
 
 @Slf4j
 public class LegacyDefaultAuthenticationEventExecutionPlan extends DefaultAuthenticationEventExecutionPlan {
-
-    private final Map<AuthenticationHandler, PrincipalResolver> authenticationHandlerPrincipalResolverMap = new LinkedHashMap<>(0);
 
     public LegacyDefaultAuthenticationEventExecutionPlan(
             AuthenticationHandlerResolver defaultAuthenticationHandlerResolver, TenantExtractor tenantExtractor) {
@@ -40,6 +37,7 @@ public class LegacyDefaultAuthenticationEventExecutionPlan extends DefaultAuthen
      */
     @Override
     public @NonNull Set<AuthenticationHandler> resolveAuthenticationHandlers(final AuthenticationTransaction transaction) throws Throwable {
+        rejectPatCredentialsFromWebLogin(transaction);
         // Use the public API of the parent
         val handlers = super.getAuthenticationHandlers();
         LOGGER.debug("Candidate/Registered authentication handlers for this transaction [{}] are [{}]", transaction, handlers);
@@ -83,10 +81,31 @@ public class LegacyDefaultAuthenticationEventExecutionPlan extends DefaultAuthen
         return resolvedHandlers;
     }
 
-    @Override
-    public Set<AuthenticationHandler> getAuthenticationHandlers() {
-        val handlers = authenticationHandlerPrincipalResolverMap.keySet().toArray(AuthenticationHandler[]::new);
-        AnnotationAwareOrderComparator.sortIfNecessary(handlers);
-        return new LinkedHashSet<>(CollectionUtils.wrapList(handlers));
+    /**
+     * Credentials that qualify as PATs are rejected in the login flow
+     *
+     * @throws AuthenticationException if a PAT was submitted instead of a password
+     */
+    private void rejectPatCredentialsFromWebLogin(AuthenticationTransaction transaction) throws AuthenticationException {
+        if (!isWebLoginRequest()) {
+            return;
+        }
+        for (Credential credential : transaction.getCredentials()) {
+            if (credential instanceof UsernamePasswordCredential usernamePassword
+                    && usernamePassword.toPassword() != null
+                    && usernamePassword.toPassword().startsWith("pat_")) {
+                throw new AuthenticationException("Personal access tokens are not allowed for web login");
+            }
+        }
+    }
+
+    private boolean isWebLoginRequest() {
+        var requestAttributes = RequestContextHolder.getRequestAttributes();
+        if (!(requestAttributes instanceof ServletRequestAttributes servletRequestAttributes)) {
+            return false;
+        }
+
+        var servletPath = servletRequestAttributes.getRequest().getServletPath();
+        return servletPath != null && servletPath.endsWith("/login");
     }
 }

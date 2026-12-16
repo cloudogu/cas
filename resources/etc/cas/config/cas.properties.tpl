@@ -255,9 +255,9 @@ cas.ticket.tgt.primary.time-to-kill-in-seconds={{ .Config.GetOrDefault "session_
 # Configuration guide: https://apereo.github.io/cas/6.6.x/ticketing/Configuring-Ticket-Expiration-Policy.html#ticket-granting-ticket-policies
 # Properties: https://apereo.github.io/cas/6.6.x/ticketing/Configuring-Ticket-Expiration-Policy.html#default
 # ----------------------------------------------------------------------------------------------------------------------
-# only-track-most-recent-session means only most recent STs and PTs are stored so there is only one valid ST / PT
-# per service
-cas.ticket.tgt.core.only-track-most-recent-session=false
+# service-tracking-policy=ALL means all STs and PTs are stored, not just the most recent one, so
+# there can be more than one valid ST / PT per service
+cas.ticket.tgt.core.service-tracking-policy=ALL
 ########################################################################################################################
 
 ########################################################################################################################
@@ -378,22 +378,24 @@ cas.service-registry.schedule.start-delay=PT1M
 # always enable password reset
 cas.authn.pm.reset.multifactor-authentication-enabled=false
 
-{{ if eq (.Config.Get "experimental/totp/activate") "true"}}
+{{ if eq (.GlobalConfig.GetOrDefault "2fa/activate" "false") "true"}}
 #### multi factor authentication ####
 cas.authn.mfa.triggers.global.global-provider-id=mfa-gauth
 cas.authn.mfa.core.provider-selection.provider-selection-enabled=true
 cas.authn.mfa.core.provider-selection.cookie.enabled=false
 
-cas.authn.mfa.core.provider-selection.cookie.crypto.encryption.key={{ .Config.Get "totp/encryption_key" }}
-cas.authn.mfa.core.provider-selection.cookie.crypto.signing.key={{ .Config.Get "totp/signing_key" }}
+cas.authn.mfa.core.provider-selection.cookie.crypto.encryption.key={{ .Config.GetAndDecrypt "2fa/encryption_key" }}
+cas.authn.mfa.core.provider-selection.cookie.crypto.signing.key={{ .Config.GetAndDecrypt "2fa/signing_key" }}
 
 ### gauth ###
 cas.authn.mfa.gauth.core.issuer=CASIssuer
 cas.authn.mfa.gauth.json.location=file:/etc/cas/gauth/gauths.json
-cas.authn.mfa.gauth.core.scratch-codes.encryption.key={{ .Config.Get "totp/scratch_codes/encryption_key" }}
-cas.authn.mfa.gauth.crypto.encryption.key={{ .Config.Get "totp/encryption_key" }}
-cas.authn.mfa.gauth.crypto.signing.key={{ .Config.Get "totp/signing_key" }}
+cas.authn.mfa.gauth.core.scratch-codes.encryption.key={{ .Config.GetAndDecrypt "2fa/scratch_codes/encryption_key" }}
+cas.authn.mfa.gauth.crypto.encryption.key={{ .Config.GetAndDecrypt "2fa/encryption_key" }}
+cas.authn.mfa.gauth.crypto.signing.key={{ .Config.GetAndDecrypt "2fa/signing_key" }}
 cas.authn.mfa.gauth.core.label={{ .Config.Get "normalized_fqdn" }}
+cas.authn.mfa.gauth.bypass.principal-attribute-name=patAuthentication
+cas.authn.mfa.gauth.bypass.principal-attribute-value=true
 
 ### api ###
 management.endpoints.web.exposure.include=health,gauthCredentialRepository
@@ -401,15 +403,48 @@ cas.monitor.endpoints.endpoint.gauthCredentialRepository.access=AUTHENTICATED
 management.endpoint.gauthCredentialRepository.enabled=true
 {{ end }}
 
-{{ if and (.Config.Exists "experimental/totp/api_user_name") (.Config.Exists "experimental/totp/api_user_password") }}
-{{ $apiUser := .Config.GetAndDecrypt "experimental/totp/api_user_name" }}
+{{ if and (.Config.Exists "2fa/api_user_name") (.Config.Exists "2fa/api_user_password") }}
+{{ $apiUser := .Config.GetAndDecrypt "2fa/api_user_name" }}
 {{ if ne $apiUser "" }}
 spring.security.user.name={{ $apiUser }}
-spring.security.user.password={{ .Config.GetAndDecrypt "experimental/totp/api_user_password" }}
+spring.security.user.password={{ .Config.GetAndDecrypt "2fa/api_user_password" }}
 {{ end }}
 {{ end }}
+
+########################################################################################################################
+# PAT service
+personal-acces-token-service.enabled={{ .Config.GetOrDefault "pat/enabled" "false" }}
+personal-acces-token-service.database-url={{ .Config.GetOrDefault "pat/database_url" "jdbc:sqlite:/var/ces/config/pats.db" }}
+personal-acces-token-service.expiry-notification.enabled={{ .Config.GetOrDefault "pat/expiry_notification/enabled" "true" }}
+personal-acces-token-service.expiry-notification.cron={{ .Config.GetOrDefault "pat/expiry_notification/cron" "0 0 8 * * *" }}
+personal-acces-token-service.expiry-notification.from={{ .Config.GetOrDefault "pat/expiry_notification/from" "cas.dogu@cloudogu.com" }}
+########################################################################################################################
 
 ########################################################################################################################
 # URL Validation
 custom.validation.allow-local-urls={{ .Config.GetOrDefault "allow_local_urls" "false"}}
 ########################################################################################################################
+
+# OIDC/LDAP synchronization
+oidc.ldap-sync.enabled={{ .Config.GetOrDefault "oidc/enabled" "false" }}
+oidc.ldap-sync.interval={{ .Config.Get "oidc/ldap_sync/interval" }}
+oidc.ldap-sync.timeout={{ .Config.Get "oidc/ldap_sync/timeout" }}
+oidc.ldap-sync.scim.base-url={{ .Config.GetOrDefault "oidc/ldap_sync/scim_base_url" "" }}
+oidc.ldap-sync.scim.group-ids={{ .Config.GetOrDefault "oidc/allowed_groups" "" }}
+oidc.ldap-sync.scim.authentication-method={{ .Config.Get "oidc/ldap_sync/authentication_method" }}
+oidc.ldap-sync.scim.token-uri={{ .Config.GetOrDefault "oidc/ldap_sync/token_uri" "" }}
+oidc.ldap-sync.scim.username={{ .Config.GetOrDefault "oidc/ldap_sync/scim_username" (.Config.GetOrDefault "oidc/client_id" "") }}
+{{ if eq (.Env.Get "RUNTIME_MODE") "component" }}
+oidc.ldap-sync.scim.password={{ .Env.Get "OIDC_CLIENT_SECRET" }}
+{{ else if .Config.Exists "oidc/ldap_sync/scim_password" -}}
+oidc.ldap-sync.scim.password={{ .Config.GetAndDecrypt "oidc/ldap_sync/scim_password" }}
+{{ else if .Config.Exists "oidc/client_secret" -}}
+oidc.ldap-sync.scim.password={{ .Config.GetAndDecrypt "oidc/client_secret" }}
+{{- else -}}
+oidc.ldap-sync.scim.password=
+{{- end }}
+oidc.ldap-sync.scim.page-size={{ .Config.Get "oidc/ldap_sync/scim_page_size" }}
+oidc.ldap-sync.mapping.scim-identity-attribute={{ .Config.Get "oidc/ldap_sync/scim_identity_attribute" }}
+oidc.ldap-sync.mapping.ldap-identity-attribute={{ .Config.Get "oidc/ldap_sync/ldap_identity_attribute" }}
+oidc.ldap-sync.ldap.external-attribute={{ .Config.Get "oidc/ldap_sync/ldap_external_attribute" }}
+oidc.ldap-sync.ldap.external-value={{ .Config.Get "oidc/ldap_sync/ldap_external_value" }}

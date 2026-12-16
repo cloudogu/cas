@@ -7,6 +7,143 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v8.0.5-2] - 2026-12-15
+### Fixed
+- [#411] Raise Tomcat's request header limit (`maxHttpHeaderSize`) from the default 8 KiB to 32 KiB, the header budget of the nginx default.
+  All dogus share one host, so the browser sends the cookies of every dogu to CAS as well; with many cookies, logins failed with "400 – Request header is too large".
+
+## [v8.0.5-1] - 2026-12-08
+### Security
+- Update Apereo CAS to [8.0.5](https://apereo.github.io/2026/12/04/vuln/).
+
+## [v8.0.3-5] - 2026-11-27
+### Fixed
+- send different mails for robots and pats
+- multifactor activation is configured by `_global/2fa/activate` now instead of a duplicated configuration in `cas/2fa/activate` AND `usermgt/2fa/activate`
+
+## [v8.0.3-4] - 2026-11-25
+### Fixed
+- XSS-Issue for multi factor authentication fixed
+
+## [v8.0.3-3] - 2026-11-25
+### Changed
+- [#403] Update Spring Boot to v4.1.3
+  - The Spring Boot jars of the base CAS WAR (v4.1.0) are now replaced by the overlay's version, so the WAR no longer contains two Spring Boot versions side by side.
+  - Via the Spring Boot BOM, this also moves Spring Framework to v7.0.11, Netty and Micrometer to their latest patch releases.
+- [#403] Update Spring Security to v7.1.3
+
+### Security
+- [#403] Fix [CVE-2026-59414](https://nvd.nist.gov/vuln/detail/CVE-2026-59414)
+- [#403] Fix [CVE-2026-59378](https://nvd.nist.gov/vuln/detail/CVE-2026-59378)
+- [#403] Fix [CVE-2026-59273](https://nvd.nist.gov/vuln/detail/CVE-2026-59273)
+
+## [v8.0.3-2] - 2026-11-24
+### Added
+- [#399] description and owner attibutes for PAT stored in database
+  - configurable for expiring PATs    
+
+## [v8.0.3-1] - 2026-11-19
+### Changed
+- [#400] Update CAS to v8.0.3
+- [#400] Update base image to v3.24.4-1
+- [#400] Update java base image to v25.0.5-4
+- [#400] Bump Tomcat to v11.0.29
+
+### Security
+- [#400] Use Alpine repositories of base image instead of pinned ones
+
+## [v8.0.2-11] - 2026-11-12
+### Fixed
+- [#397] fixed translations in two factor authentication ui workflow
+
+### Added
+- [#397] added documentation for two-factor authentication
+
+## [v8.0.2-10] - 2026-11-02
+### Changed
+- Promote two-factor authentication (2FA) from experimental to a fully supported feature.
+  - Move all 2FA configuration keys to the `2fa/` namespace
+
+## [v8.0.2-9] - 2026-10-28
+### Security
+- [#390] The totp keys are now stored encrypted in the dogu config
+
+## [v8.0.2-8] - 2026-10-23
+### Removed
+- [#395] Networkpolicies for ingress traffic from gateway because the exposition api generates it.
+
+## [v8.0.2-7] - 2026-10-13
+### Changed
+- [#382] remove non-existing federated users regularly
+
+## [v8.0.2-6] - 2026-10-09
+### Added
+- [#384] Add API to validate PAT without actual CAS login
+
+## [v8.0.2-5] - 2026-10-05
+### Changed
+- [#383] Update CAS to v8.0.2
+- [#383] Update base image to v3.24.2-1
+- [#383] Update java base image to v25.0.4-2
+### Added
+- [#386] add usermgt tests to CAS upgrade guide
+
+## [v8.0.2-4] - 2026-09-28
+### Fixed
+- [#379] The password-change from no longer requires the current password
+- [#377] prevent ui login with pats
+
+## [v8.0.2-3] - 2026-09-24
+### Added
+- [375] Added some logging for error cases related to template expansion in CAS
+
+## [v8.0.2-2] - 2026-09-21
+### Fixed
+- [#373] Sign OIDC id tokens without an embedded `jwk` JOSE header
+  - CAS 8 adds the public signing key as a `jwk` header to every signed token, which strict OIDC clients (like Bluespice) reject
+
+## [v8.0.2-1] - 2026-09-10
+### Added
+- [#359] Authenticate via personal access token
+
+### Fixed
+- [#365] Fix Jackson dependency pruning
+
+## [v8.0.1-1] - 2026-09-08
+### Changed
+- [#362] Upgrade CAS to v8.0.1
+  - Aligned the managed platform with CAS baseline: JDK 25 and Spring Boot 4.1.0
+- [#362] Update base image to v3.24.1-3
+- [#362] Update java base image to v25.0.4-1
+- [#362] Rename configuration property from `cas.ticket.tgt.core.only-track-most-recent-session` to `cas.ticket.tgt.core.service-tracking-policy`
+
+## [v7.3.7-5] - 2026-09-03
+### Security
+- [#358] Upgrade the standalone Tomcat baked into the image from 11.0.22 to 11.0.25, mitigating 19 CVEs
+  fixed in the 11.0.23, 11.0.24 and 11.0.25 releases. The `Important` rated ones are
+  [CVE-2026-65182](https://nvd.nist.gov/vuln/detail/CVE-2026-65182) (security constraint bypass),
+  [CVE-2026-65927](https://nvd.nist.gov/vuln/detail/CVE-2026-65927) (`RewriteValve` `[N]` flag may bypass access control),
+  [CVE-2026-68569](https://nvd.nist.gov/vuln/detail/CVE-2026-68569) (principal lookup could fail open) and
+  [CVE-2026-68763](https://nvd.nist.gov/vuln/detail/CVE-2026-68763) (HTTP/2 allocation-leak DoS).
+  Also fixed: [CVE-2026-65637](https://nvd.nist.gov/vuln/detail/CVE-2026-65637),
+  [CVE-2026-55956](https://nvd.nist.gov/vuln/detail/CVE-2026-55956),
+  [CVE-2026-73180](https://nvd.nist.gov/vuln/detail/CVE-2026-73180),
+  [CVE-2026-68525](https://nvd.nist.gov/vuln/detail/CVE-2026-68525),
+  [CVE-2026-66422](https://nvd.nist.gov/vuln/detail/CVE-2026-66422),
+  [CVE-2026-66299](https://nvd.nist.gov/vuln/detail/CVE-2026-66299),
+  [CVE-2026-65905](https://nvd.nist.gov/vuln/detail/CVE-2026-65905),
+  [CVE-2026-65183](https://nvd.nist.gov/vuln/detail/CVE-2026-65183),
+  [CVE-2026-59084](https://nvd.nist.gov/vuln/detail/CVE-2026-59084),
+  [CVE-2026-59083](https://nvd.nist.gov/vuln/detail/CVE-2026-59083),
+  [CVE-2026-55955](https://nvd.nist.gov/vuln/detail/CVE-2026-55955),
+  [CVE-2026-55276](https://nvd.nist.gov/vuln/detail/CVE-2026-55276),
+  [CVE-2026-53434](https://nvd.nist.gov/vuln/detail/CVE-2026-53434),
+  [CVE-2026-53404](https://nvd.nist.gov/vuln/detail/CVE-2026-53404) and
+  [CVE-2026-50229](https://nvd.nist.gov/vuln/detail/CVE-2026-50229).
+
+### Added
+- [#356] Add API and persistence for personal access tokens.
+
 ## [v7.3.7-4] - 2026-07-24
 ### Fixed
 - [#352] prevent ``config/_global/certificate/additional/toc`` from having multiple identical keys by throwing an error

@@ -12,7 +12,8 @@ These facts drive the whole upgrade:
 
 1. **The CAS version dictates the Spring Boot and Tomcat versions.** `app/build.gradle` pulls
    `enforcedPlatform("org.apereo.cas:cas-server-support-bom:<cas.version>")`. Do **not** bump Spring Boot or
-   the bundled Tomcat independently — align them to what the target CAS release expects.
+   the bundled Tomcat independently — align them to what the target CAS release expects. Exception: CVE
+   overrides.
 2. **Every customization is a coupling to CAS.** Custom Java overrides CAS beans/webflow by name; custom
    templates render CAS model objects and post to CAS webflow events. A CAS upgrade can rename a bean, a
    webflow state, a property, or a template model field and break a customization **silently** (no compile
@@ -27,7 +28,7 @@ These facts drive the whole upgrade:
 | What | Where (in this repo) |
 |---|---|
 | CAS | `app/gradle.properties` → `cas.version` |
-| Spring Boot plugin | `app/gradle.properties` → `springBootVersion` (must match the CAS BOM) |
+| Spring Boot plugin | `app/gradle.properties` → `springBootVersion` (matches the CAS BOM unless a security override raises it) |
 | Tomcat (embedded ref) | `app/gradle.properties` → `tomcatVersion` |
 | Tomcat (standalone, baked into the image — the one that actually serves) | `Dockerfile` → `TOMCAT_MAJOR_VERSION`, `TOMCAT_VERSION`, **and** `TOMCAT_TARGZ_SHA512` |
 | Java | `gradle.properties`, `system.properties`, both Docker base images |
@@ -115,7 +116,12 @@ The multinode run is **gated by the `PipelineMode` build parameter** supplied by
 
 ---
 
-## 6. Smoke test (manual — the things CI can't cover)
+## 6. Integration tests - Usermgt
+
+The Usermgt integration tests partly depend on the CAS UI. Since the UI can change with a version update,
+the Usermgt integration tests must be run with the new CAS version.
+
+## 7. Smoke test (manual — the things CI can't cover)
 
 After the automated suites pass, do a quick manual pass against a running instance. Minimum:
 
@@ -133,7 +139,7 @@ After the automated suites pass, do a quick manual pass against a running instan
 
 ---
 
-## 7. Customization inventory — files to watch out for
+## 8. Customization inventory — files to watch out for
 
 - Custom Java (`app/src/main/java/de/triology/cas/`)
 - Custom templates & properties (`app/src/main/resources/`)
@@ -143,14 +149,14 @@ After the automated suites pass, do a quick manual pass against a running instan
 
 ---
 
-## 8. Tips — how to actually find what changed
+## 9. Tips — how to actually find what changed
 
 The hard part of a CAS upgrade is not bumping the version; it is finding the **silent** breakages where CAS
 renamed a bean, moved a webflow state, changed a property default, or edited a stock template/action that we
 copied and customized. None of these fail the compile. The tests above should uncover the problems. The following tips 
 and techniques can help you analyze these problems.
 
-### 8.1 Diff the upstream `cas-overlay-template` between the two lines first
+### 9.1 Diff the upstream `cas-overlay-template` between the two lines first
 
 This is the cheapest, highest-signal step. The overlay template is small and shows exactly what the *project
 scaffold* changed (Gradle, plugins, Dockerfile, base config).
@@ -176,7 +182,7 @@ git --no-pager diff --no-index ../ovl-old ../ovl-new
 checking is small.) Anything that moved (a new exclude, a changed plugin, a new property, a Tomcat bump) you
 almost certainly need to mirror.
 
-### 8.2 Read the CAS "Release Notes" / "What's New" pages, minor by minor
+### 9.2 Read the CAS "Release Notes" / "What's New" pages, minor by minor
 
 CAS documents breaking changes per **minor** release. If you cross more than one minor, read **each** page in
 between, not just the target — breaking changes accumulate.
@@ -185,7 +191,7 @@ between, not just the target — breaking changes accumulate.
 - These call out removed/renamed properties, dropped modules, and behavior changes (this is how the pac4j
   session-replication default flip and the `PasswordChangeAction` current-password requirement were found).
 
-### 8.3 Re-verify customization against the CAS sources it couples to
+### 9.3 Re-verify customization against the CAS sources it couples to
 
 To read the stock CAS source a comment points at, pull it out of the dependency jars you already downloaded
 (prefer the `-sources` jar — it has the real Java/templates, no decompile needed):
@@ -207,7 +213,7 @@ You can also browse the same source on GitHub at the tag: `https://github.com/ap
 3. Diff **old-stock vs ours** → our customization.
 4. Re-apply our delta onto the new stock file.
 
-### 8.4 Let the running app tell you about dead properties
+### 9.4 Let the running app tell you about dead properties
 
 This overlay already depends on `spring-boot-properties-migrator` (`app/build.gradle`). On **startup** it
 logs every property in your config that the new Spring Boot/CAS has **renamed or removed**, with the

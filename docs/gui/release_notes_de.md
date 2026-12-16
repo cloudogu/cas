@@ -2,11 +2,103 @@
 
 Im Folgenden finden Sie die Release Notes für das CAS-Dogu. 
 
-Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/docs/dogus/cas/CHANGELOG/).
+Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/ecosystem/operations-manual/dogus/cas/changelog).
 
 ## [Unreleased]
 ### Changed
 - Die Dokumentation veralteter Versionen wurde entfernt. Referenzen auf Classic-CES wurden durch MN-CES ersetzt.
+
+## [v8.0.5-2] - 2026-12-15
+### Fixed
+- Die Anmeldung schlägt nicht mehr mit dem Fehler „400 – Request header is too large“ fehl, wenn der Browser viele Cookies anderer Dogus mitschickt
+
+## [v8.0.5-1] - 2026-12-08
+### Security
+- Apereo CAS auf 8.0.5 aktualisiert
+
+## [v8.0.3-5] - 2026-11-27
+### Fixed
+- Unterschiedliche E-Mails beim Ablauf von persönlichen Zugriffschlüsseln und technischen Konten
+- Das Aktivieren der Zwei-Faktorauthentifizierung erfolgt nun über die globale Konfiguration
+
+## [v8.0.3-4] - 2026-11-25
+### Fixed
+- XSS-schwachstelle bei der Zweifaktor-Authentifizierung behoben
+
+## [v8.0.3-3] - 2026-11-25
+### Security
+- Sicherheitslücke [CVE-2026-59414](https://nvd.nist.gov/vuln/detail/CVE-2026-59414) geschlossen
+- Sicherheitslücke [CVE-2026-59378](https://nvd.nist.gov/vuln/detail/CVE-2026-59378) geschlossen
+- Sicherheitslücke [CVE-2026-59273](https://nvd.nist.gov/vuln/detail/CVE-2026-59273) geschlossen
+
+## [v8.0.3-2] - 2026-11-24
+### Added
+- Vor Ablauf eines Zugriffschlüssels oder technischen Kontos werden nun 30/14/7 und 1 Tag vorher Benachrichtigungen an den Eigentümer des Schlüssels versendt.
+
+## [v8.0.3-1] - 2026-11-19
+### Changed
+- CAS auf v8.0.3 aktualisiert
+
+### Security
+- Verwenden der Alpine-Repositorys des Basis-Images anstelle der angehefteten
+
+## [v8.0.2-11] - 2026-11-12
+### Fixed
+- Englische Übersetzungsprobleme im Zwei-Faktor-Authentifizierungs Workflow korrigiert
+
+### Added
+- Dokumentation für Zwei-Faktor-Authentifizierung hinzugefügt
+
+## [v8.0.2-10] - 2026-11-02
+### Changed
+- Die Zwei-Faktor-Authentifizierung (2FA) mit einer Authenticator-App steht jetzt als vollständig unterstützte Funktion zur Verfügung.
+
+## [v8.0.2-9] - 2026-10-28
+### Security
+- [#390] Die Schlüssel, mit denen die Zwei-Faktor-Anmeldung abgesichert wird, werden nun verschlüsselt in der Dogu-Konfiguration abgelegt.
+
+## [v8.0.2-8] - 2026-10-23
+- Es wurden nur technische Änderungen durchgeführt in Vorbereitung für die Integration des CAS in die LOP-IdP-Komponente.
+
+## [v8.0.2-7] - 2026-10-13
+### Changed
+Benutzer aus föderierten Logins werden nun regelmäßig mit dem jeweiligen Login-Anbieter abgeglichen. So wird verhindert, 
+dass sie nach ihrer Löschung weiterhin PATs verwenden.
+- API zum Validieren von persönlichen Zugriffsschlüsseln ohne eigentlich CAS Login
+
+## [v8.0.2-6] - 2026-10-09
+### Added
+- API zum Validieren von persönlichen Zugriffsschlüsseln ohne eigentlichen CAS Login
+
+## [v8.0.2-5] - 2026-10-05
+### Changed
+- CAS auf v8.0.2 aktualisiert
+
+## [v8.0.2-4] - 2026-09-28
+### Fixed
+- Benutzer können generierte PATs nicht mehr zur Anmeldung in der UI benutzen.
+
+## [v8.0.2-3] - 2026-09-24
+- Wir haben nur technische Änderungen vorgenommen. Näheres finden Sie in den Changelogs.
+
+## [v8.0.2-2] - 2026-09-21
+### Fixed
+- Es wurde ein Problem behoben, bei dem OIDC-Clients mit strenger Token-Prüfung die Anmeldung mit „Self signed JWK header is not valid" abgelehnt haben.
+
+## [v8.0.2-1] - 2026-09-10
+### Added
+- PAT API und Authentifizierung
+
+## [v8.0.1-1] - 2026-09-08
+### Changed
+- CAS auf v8.0.1 aktualisiert
+
+## [v7.3.7-5] - 2026-09-03
+### Security
+- Upgrade von Tomcat 11.0.22 auf 11.0.25, um 19 CVEs zu schließen
+
+### Added
+- Die technischen Vorraussetzungen für die Anlage von Personal Access Tokens wurden geschaffen.
 
 ## [v7.3.7-4] - 2026-07-24
 ### Fixed

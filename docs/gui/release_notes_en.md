@@ -2,15 +2,109 @@
 
 Below you will find the release notes for CAS-Dogu.
 
-Technical details on a release can be found in the corresponding [Changelog](https://docs.cloudogu.com/de/docs/dogus/cas/CHANGELOG/).
+Technical details on a release can be found in the corresponding [Changelog](https://docs.cloudogu.com/en/ecosystem/operations-manual/dogus/cas/changelog).
 
 ## [Unreleased]
 ### Changed
 - The documentation of old version was removed. References to Classic CES were replaced by MN CES.
 
+## [v8.0.5-2] - 2026-12-15
+### Fixed
+- Login no longer fails with the error "400 – Request header is too large" when the browser sends many cookies from other dogus
+
+## [v8.0.5-1] - 2026-12-08
+### Security
+- Update Apereo CAS to 8.0.5
+
+## [v8.0.3-5] - 2026-11-27
+### Fixed
+- send different mails for technical accounts and personal access tokens
+- the activation of multifactor authentication is now configured via global config
+
+## [v8.0.3-4] - 2026-11-25
+### Fixed
+- XSS-Issue for multi factor authentication fixed
+
+## [v8.0.3-3] - 2026-11-25
+### Security
+- Fix vulnerability [CVE-2026-59414](https://nvd.nist.gov/vuln/detail/CVE-2026-59414)
+- Fix vulnerability [CVE-2026-59378](https://nvd.nist.gov/vuln/detail/CVE-2026-59378)
+- Fix vulnerability [CVE-2026-59273](https://nvd.nist.gov/vuln/detail/CVE-2026-59273)
+
+## [v8.0.3-2] - 2026-11-24
+### Added
+- CAS now emails owners 30, 14, and 7 days before their access key or technical account expires, with a final reminder one day before expiration.
+
+## [v8.0.3-1] - 2026-11-19
+### Changed
+- CAS has been updated to version v8.0.3
+
+### Security
+- Use Alpine repositories of base image instead of pinned ones
+
+## [v8.0.2-11] - 2026-11-12
+### Fixed
+- Fixed translations in two-factor authentication ui workflow
+
+### Added
+- added documentation for two-factor authentication
+
+
+## [v8.0.2-10] - 2026-11-02
+### Changed
+- Two-factor authentication (2FA) using an authenticator app is now available as a fully supported feature.
+
+## [v8.0.2-9] - 2026-10-28
+### Security
+- [#390] The keys used to secure two-factor authentication are now stored encrypted in the Dogu configuration.
+
+## [v8.0.2-8] - 2026-10-23
+- Only technical changes were made in preparation for integrating CAS into the LOP-IdP component.
+
+## [v8.0.2-7] - 2026-10-13
+### Changed
+- Users that are created from federated logins are now regularly synced with the federated login provider to prevent
+  them from using PATs after their deletion.
+- Added API to validate personal access tokens without actual CAS login
+
+### Added
+## [v8.0.2-6] - 2026-10-09
+- Added API to validate personal access tokens without actual CAS login
+
+## [v8.0.2-5] - 2026-10-05
+### Changed
+- CAS has been updated to version v8.0.2
+
+## [v8.0.2-4] - 2026-09-28
+### Fixed
+- Prevent users from logging into the ui with their generated pats.
+
+## [v8.0.2-3] - 2026-09-24
+- We have only made technical changes. You can find more details in the changelogs.
+
+## [v8.0.2-2] - 2026-09-21
+### Fixed
+- Fixed an issue where OIDC clients with strict token validation rejected the login with "Self signed JWK header is not valid".
+
+## [v8.0.2-1] - 2026-09-10
+### Added
+- PAT API and Authentication
+
+## [v8.0.1-1] - 2026-09-08
+### Changed
+- Upgrade CAS to v8.0.1
+
+## [v7.3.7-5] - 2026-09-03
+### Security
+- Upgrade Tomcat from 11.0.22 to 11.0.25, mitigating 19 CVEs
+
+### Added
+- The technical requirements for the implementation of personal access tokens have been established.
+
 ## [v7.3.7-4] - 2026-07-24
 ### Fixed
 - Added an error message when the Dogu is started with duplicate keys in the `config/_global/certificate/additional/toc` configuration
+
 ## [v7.3.7-3] - 2026-07-10
 ### Fixed
 - Fixed an issue where password-reset e-mails were not delivered for internal e-mail addresses without a public top-level domain (e.g. `admin@ces.local`).
@@ -22,7 +116,7 @@ Technical details on a release can be found in the corresponding [Changelog](htt
 - This release fixes an issue with the deletion dialog of a multifactor device.
 
 ## [v7.3.7-1] - 2026-06-25
-- Upgraded CAS to 7.3.7
+- Upgrade CAS to v7.3.7
 - When prompted to change the password, the current password must now be entered again for security reasons.
 - Multi-factor authentication now requires entering a token or scratch code to delete a two-factor device.
   - Note: An incorrect entry of this token leads to an error log in Cas

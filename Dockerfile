@@ -1,8 +1,8 @@
 ARG TOMCAT_MAJOR_VERSION=11
-ARG TOMCAT_VERSION=11.0.22
-ARG TOMCAT_TARGZ_SHA512=4ee77f604009daeab50d015835f221707f64a03756c6e5ac8736a6947cd60f6796315ceb255428765017038d79d466988582eb8b986dc48d3649bbc35bdd8bd7
+ARG TOMCAT_VERSION=11.0.29
+ARG TOMCAT_TARGZ_SHA512=be277ce58876a584653f980fd695c82e6708029f05fc7ad9fcfbdcede3836ae6ffa4f858eac26de6ff938f130f31158be8a54b5f546393ea1ad5da0cd202873c
 
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM eclipse-temurin:25-jdk-alpine AS builder
 
 RUN mkdir -p /cas-overlay
 COPY ./app/gradle/ /cas-overlay/gradle/
@@ -20,7 +20,7 @@ RUN ./gradlew --no-daemon dependencies
 COPY ./app/src /cas-overlay/src/
 RUN ./gradlew clean build --parallel --no-daemon
 
-FROM registry.cloudogu.com/official/base:3.24.1-1 AS tomcat
+FROM registry.cloudogu.com/official/base:3.24.4-1 AS tomcat
 
 ARG TOMCAT_MAJOR_VERSION
 ARG TOMCAT_VERSION
@@ -38,9 +38,9 @@ RUN apk update && apk add wget && wget -O  "apache-tomcat-${TOMCAT_VERSION}.tar.
   && rm "apache-tomcat-${TOMCAT_VERSION}.tar"
 
 # registry.cloudogu.com/official/cas
-FROM registry.cloudogu.com/official/java:21.0.10-7 AS cas
+FROM registry.cloudogu.com/official/java:25.0.5-4 AS cas
 LABEL NAME="official/cas" \
-      VERSION="7.3.7-4" \
+      VERSION="8.0.5-2" \
       maintainer="hello@cloudogu.com"
 
 ARG TOMCAT_VERSION
@@ -49,15 +49,14 @@ ARG TOMCAT_VERSION
 RUN set -o errexit \
   && set -o nounset \
   && set -o pipefail \
-  && echo "https://mirror.netcologne.de/alpine/v3.20/main" > /etc/apk/repositories \
-  && echo "https://mirror.netcologne.de/alpine/v3.20/community" >> /etc/apk/repositories \
   && apk update \
   && apk upgrade \
   && apk add --no-cache --update \
     wget \
     jq \
     curl \
-    jose
+    jose \
+    sqlite
 
 # configure environment
 ENV TOMCAT_VERSION=${TOMCAT_VERSION} \
