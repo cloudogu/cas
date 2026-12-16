@@ -6,6 +6,10 @@ Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https
 
 ## [Unreleased]
 
+## [v8.0.5-3] - 2026-12-16
+### Changed
+- Die Dokumentation veralteter Versionen wurde entfernt. Referenzen auf Classic-CES wurden durch MN-CES ersetzt.
+
 ## [v8.0.5-2] - 2026-12-15
 ### Fixed
 - Die Anmeldung schlägt nicht mehr mit dem Fehler „400 – Request header is too large“ fehl, wenn der Browser viele Cookies anderer Dogus mitschickt

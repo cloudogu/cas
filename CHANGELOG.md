@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v8.0.5-3] - 2026-12-16
+### Changed
+- [#354] Update CAS documentation for CES Multinode and remove obsolete Classic CES instructions.
+
 ## [v8.0.5-2] - 2026-12-15
 ### Fixed
 - [#411] Raise Tomcat's request header limit (`maxHttpHeaderSize`) from the default 8 KiB to 32 KiB, the header budget of the nginx default.

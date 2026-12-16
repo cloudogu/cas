@@ -162,7 +162,7 @@ Dieses Beispiel liest das eigene Benutzerkonto über `GET /usermgt/api/account`.
 
 ### 1. Voraussetzungen
 
-CAS benötigt `pat/enabled=true`, einen erreichbaren LDAP-Benutzer und die technischen API-Zugangsdaten. Im Dogu-Template stammen diese aus den verschlüsselten Schlüsseln `2fa/api_user_name` und `2fa/api_user_password`, auch wenn TOTP deaktiviert ist. Nach Änderungen CAS neu starten. Usermgt muss erreichbar und seine konfigurierte CAS-Service-URL in CAS zugelassen sein; deren Pfad muss vom Scope `/usermgt` abgedeckt werden.
+Verwende die [Multinode-Konfiguration](#dogus-in-multinode-konfigurieren) und einen Benutzer, den CAS im LDAP auflösen kann. Usermgt muss erreichbar sein. Seine CAS-Service-URL muss in CAS registriert sein und ihr Pfad muss vom Scope `/usermgt` abgedeckt werden.
 
 Der globale Schlüssel `2fa/activate` steuert, ob CAS 2FA aktiviert. Bei `true` setzt das CAS-Template den GAuth-Bypass auf das Principal-Attribut `patAuthentication` mit Wert `true`. Die PAT-Anmeldung benötigt dadurch keinen TOTP-Code. Ein frischer regulärer Browser-Login mit Benutzerpasswort verlangt weiterhin TOTP. Die API-Credentials in Usermgt selbst sind für die Verwaltung von PATs über die Oberfläche nötig, nicht für diesen Basic-Auth-Aufruf mit einem bereits erstellten PAT.
 
@@ -327,6 +327,23 @@ In der Dogu-Konfiguration werden sie aus folgenden Schlüsseln erzeugt:
 | `pat/database_url` beziehungsweise `configuration.normal.pat.database_url` | `personal-acces-token-service.database-url` | `jdbc:sqlite:/var/ces/config/pats.db` |
 
 Zusätzlich müssen gültige Werte für `spring.security.user.name` und `spring.security.user.password` aus der jeweiligen Laufzeitkonfiguration vorhanden sein. Fehlen sie bei aktiviertem PAT-Service, bricht der Aufbau der Security-Filterkette mit einem Startfehler ab.
+
+### Voraussetzungen
+
+CAS benötigt PAT-Unterstützung, eine funktionierende LDAP-Verbindung zur Auflösung des Token-Eigentümers und persistenten, beschreibbaren Speicher für die PAT-Datenbank. Für die Verwaltung über die Oberfläche wird zusätzlich ein Usermgt mit PAT-Unterstützung benötigt. Das Ziel-Dogu muss die Authentifizierung über CAS abwickeln und als CAS-Service zugelassen sein.
+
+### Dogus in Multinode konfigurieren
+
+Setze `pat/enabled` in der normalen CAS-Konfiguration in der ConfigMap `cas-config`. Für einen Test mit aktiviertem TOTP setze `2fa/activate` in der ConfigMap `global-config` wie in der [2FA-Anleitung](../operations/two_factor_authentication_de.md) beschrieben. Die Einstellung gilt für das gesamte Testsystem.
+
+| Konfiguration | Beispielwerte |
+| --- | --- |
+| ConfigMap `cas-config` | `pat/enabled: true`, optional `pat/database_url` |
+| ConfigMap `global-config` | `2fa/activate: false` für den ersten Testlauf, `true` für den zweiten |
+| Sensitive CAS-Konfiguration | `2fa/api_user_name` und `2fa/api_user_password` |
+| Sensitive Usermgt-Konfiguration | Dieselben API-Zugangsdaten beim Test der Verwaltung über die Usermgt-Oberfläche |
+
+Das Dogu-Template setzt aus den technischen API-Zugangsdaten `spring.security.user.name` und `spring.security.user.password`. Die Zugangsdaten sind auch bei deaktiviertem TOTP erforderlich. Starte die betroffenen Dogus nach Konfigurationsänderungen neu.
 
 ## Erweiterungspunkte
 

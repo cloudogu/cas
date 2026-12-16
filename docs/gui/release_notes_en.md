@@ -6,6 +6,10 @@ Technical details on a release can be found in the corresponding [Changelog](htt
 
 ## [Unreleased]
 
+## [v8.0.5-3] - 2026-12-16
+### Changed
+- The documentation of old version was removed. References to Classic CES were replaced by MN CES.
+
 ## [v8.0.5-2] - 2026-12-15
 ### Fixed
 - Login no longer fails with the error "400 – Request header is too large" when the browser sends many cookies from other dogus
