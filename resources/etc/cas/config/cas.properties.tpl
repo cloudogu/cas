@@ -87,8 +87,8 @@ cas.authn.ldap[0].bind-credential={{ .Config.GetAndDecrypt "ldap/password" }}
 cas.authn.ldap[0].bind-credential={{ .Config.GetAndDecrypt "sa-ldap/password" }}
 {{ end }}
 
-# LDAP connection timeout in milliseconds
-cas.authn.ldap[0].connect-timeout=3000
+# LDAP connection timeout (ISO-8601 duration, CAS reads plain numbers as seconds)
+cas.authn.ldap[0].connect-timeout=PT3S
 
 # Whether to use StartTLS
 cas.authn.ldap[0].use-start-tls={{ .Env.Get "LDAP_STARTTLS" }}
@@ -116,9 +116,9 @@ cas.authn.ldap[0].max-pool-size=10
 cas.authn.ldap[0].validate-on-checkout=false
 cas.authn.ldap[0].validate-periodically=true
 
-# Amount of time in milliseconds to block on pool exhausted condition
-# before giving up.
-cas.authn.ldap[0].block-wait-time=3000
+# Amount of time to block on pool exhausted condition before giving up
+# (ISO-8601 duration, CAS reads plain numbers as seconds)
+cas.authn.ldap[0].block-wait-time=PT3S
 
 # Frequency of connection validation in seconds
 # Only applies if validatePeriodically=true
