@@ -5,6 +5,8 @@ Below you will find the release notes for CAS-Dogu.
 Technical details on a release can be found in the corresponding [Changelog](https://docs.cloudogu.com/en/ecosystem/operations-manual/dogus/cas/changelog).
 
 ## [Unreleased]
+
+## [v8.0.5-4] - 2026-12-30
 ### Fixed
 - Many concurrent logins no longer cause all further logins to hang until CAS is restarted
 
