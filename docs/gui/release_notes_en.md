@@ -6,6 +6,10 @@ Technical details on a release can be found in the corresponding [Changelog](htt
 
 ## [Unreleased]
 
+## [v8.0.5-4] - 2026-12-30
+### Fixed
+- Many concurrent logins no longer cause all further logins to hang until CAS is restarted
+
 ## [v8.0.5-3] - 2026-12-16
 ### Changed
 - The documentation of old version was removed. References to Classic CES were replaced by MN CES.

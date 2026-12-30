@@ -42,6 +42,7 @@ helm-values-replace-image-repo: $(BINARY_YQ)
       		echo "Setting dev image repo in target values.yaml!" ;\
     		$(BINARY_YQ) -i e ".containers.cas.image.registry=\"$(shell echo '${IMAGE_DEV}' | sed 's/\([^\/]*\)\/\(.*\)/\1/')\"" ${K8S_COMPONENT_TARGET_VALUES} ;\
     		$(BINARY_YQ) -i e ".containers.cas.image.repository=\"$(shell echo '${IMAGE_DEV}' | sed 's/\([^\/]*\)\/\(.*\)/\2/')\"" ${K8S_COMPONENT_TARGET_VALUES} ;\
+    		$(BINARY_YQ) -i e ".containers.cas.image.tag=\"${DOGU_TARGET_VERSION}\"" ${K8S_COMPONENT_TARGET_VALUES} ;\
     	fi
 
 .PHONY: template-log-level

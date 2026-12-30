@@ -97,10 +97,25 @@ public class LdapConfiguration {
     private Authenticator createAuthenticator(LdapAuthenticationProperties ldapProperties,
                                               Multimap<String, Object> multiMapAttributes) {
         Authenticator authenticator = LdapUtils.newLdaptiveAuthenticator(ldapProperties);
+        useSeparatePoolForEntryResolver(authenticator, ldapProperties);
         LOGGER.debug("Ldap authenticator configured with return attributes [{}] and baseDn [{}]",
                 multiMapAttributes.keySet(), ldapProperties.getBaseDn());
 
         return authenticator;
+    }
+
+    /**
+     * Gives the entry resolver its own connection pool.
+     * <p>
+     * Since 7.3.6, CAS uses a single pool for DN resolution, bind and entry resolution. As a login keeps its bind
+     * connection while the entry resolver requests a second one, max-pool-size concurrent logins can take all
+     * connections and then wait for each other, which blocks every further login (#413).
+     */
+    private void useSeparatePoolForEntryResolver(Authenticator authenticator, LdapAuthenticationProperties ldapProperties) {
+        if (ldapProperties.isEnhanceWithEntryResolver()) {
+            authenticator.setEntryResolver(LdapUtils.newLdaptiveSearchEntryResolver(ldapProperties,
+                    LdapUtils.newLdaptiveConnectionFactory(ldapProperties)));
+        }
     }
 
     private CesGroupAwareLdapAuthenticationHandler createCesLDAPAuthenticationHandler(LdapAuthenticationProperties ldapProperties,

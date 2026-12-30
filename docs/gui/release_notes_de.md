@@ -6,6 +6,10 @@ Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https
 
 ## [Unreleased]
 
+## [v8.0.5-4] - 2026-12-30
+### Fixed
+- Viele gleichzeitige Anmeldungen führen nicht mehr dazu, dass alle weiteren Anmeldungen bis zu einem Neustart von CAS hängen bleiben
+
 ## [v8.0.5-3] - 2026-12-16
 ### Changed
 - Die Dokumentation veralteter Versionen wurde entfernt. Referenzen auf Classic-CES wurden durch MN-CES ersetzt.

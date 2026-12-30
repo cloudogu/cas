@@ -20,6 +20,8 @@ import static org.mockito.Mockito.verify;
  * left untested here, since exercising them would require either a real/embedded LDAP server or
  * assumptions about their exact expected input format that aren't verifiable without running the
  * build.
+ * The exception is {@code createAuthenticator_usesSeparatePoolsForBindAndEntryResolution}, which needs
+ * no LDAP server because an empty pool does not connect.
  */
 class LdapConfigurationTest {
 
@@ -189,4 +191,36 @@ class LdapConfigurationTest {
         }
     }
 
+    /**
+     * A login holds its bind connection while the entry resolver requests another one. With a shared pool,
+     * concurrent logins can block each other forever (#413). Uses the real CAS factories, so it also notices changes
+     * in CAS. No LDAP server is needed, because an empty pool does not connect.
+     */
+    @Test
+    void createAuthenticator_usesSeparatePoolsForBindAndEntryResolution() throws Exception {
+        var ldap = new LdapAuthenticationProperties();
+        ldap.setType(LdapAuthenticationProperties.AuthenticationTypes.AUTHENTICATED);
+        ldap.setLdapUrl("ldap://localhost:389");
+        ldap.setBaseDn("dc=example");
+        ldap.setSearchFilter("(uid={user})");
+        ldap.setMinPoolSize(0);
+        Method method = LdapConfiguration.class.getDeclaredMethod("createAuthenticator",
+                LdapAuthenticationProperties.class, Multimap.class);
+        method.setAccessible(true);
+
+        var authenticator = (Authenticator) method.invoke(new LdapConfiguration(), ldap, ArrayListMultimap.create());
+
+        var bindPool = ((org.ldaptive.ConnectionFactoryManager) authenticator.getAuthenticationHandler()).getConnectionFactory();
+        var entryResolvers = (java.util.List<?>) org.springframework.test.util.ReflectionTestUtils
+                .getField(authenticator.getEntryResolver(), "resolvers");
+        var entryPool = ((org.ldaptive.ConnectionFactoryManager) entryResolvers.getFirst()).getConnectionFactory();
+        try {
+            org.junit.jupiter.api.Assertions.assertInstanceOf(org.ldaptive.PooledConnectionFactory.class, bindPool);
+            org.junit.jupiter.api.Assertions.assertInstanceOf(org.ldaptive.PooledConnectionFactory.class, entryPool);
+            org.junit.jupiter.api.Assertions.assertNotSame(bindPool, entryPool);
+        } finally {
+            bindPool.close();
+            entryPool.close();
+        }
+    }
 }
