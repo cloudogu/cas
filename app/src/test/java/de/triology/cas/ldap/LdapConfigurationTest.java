@@ -20,6 +20,8 @@ import static org.mockito.Mockito.verify;
  * left untested here, since exercising them would require either a real/embedded LDAP server or
  * assumptions about their exact expected input format that aren't verifiable without running the
  * build.
+ * The exception is {@code createAuthenticator_usesSeparatePoolsForBindAndEntryResolution}, which needs
+ * no LDAP server because an empty pool does not connect.
  */
 class LdapConfigurationTest {
 
