@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- [#413] Fix a deadlock in the LDAP connection pool that blocked all logins until CAS was restarted.
+- [#413] Set the LDAP `connect-timeout` and `block-wait-time` to 3 seconds.
+- [#413] Use the dev image tag in the generated Helm chart when building with `STAGE=development`.
 
 ## [v8.0.5-3] - 2026-12-16
 ### Changed
