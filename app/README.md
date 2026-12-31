@@ -5,7 +5,7 @@ Generic CAS WAR overlay to exercise the latest versions of CAS. This overlay cou
 
 # Versions
 
-- CAS `8.0.5`
+- CAS `8.0.7`
 - JDK `25`
 
 # Overview

@@ -6,6 +6,10 @@ Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https
 
 ## [Unreleased]
 
+## [v8.0.7-1] - 2026-12-31
+### Security
+- Apereo CAS auf 8.0.7 aktualisiert (Sicherheitshinweise vom [17.12.2026](https://apereo.github.io/2026/12/17/vuln/) und [30.12.2026](https://apereo.github.io/2026/12/30/vuln/))
+
 ## [v8.0.5-4] - 2026-12-30
 ### Fixed
 - Viele gleichzeitige Anmeldungen führen nicht mehr dazu, dass alle weiteren Anmeldungen bis zu einem Neustart von CAS hängen bleiben
