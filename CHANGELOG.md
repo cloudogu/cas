@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- [#415] Update CAS to v8.0.7
+- [#415] Update Thymeleaf to v3.1.8, the version CAS 8.0.7 builds against
+- [#415] Update Tomcat to v11.0.30
+- [#415] Update base image to v3.24.4-2
+- [#415] Update java base image to v25.0.5-5
+- [#415] Update makefiles to v11.5.0
+- [#415] Update ces-build-lib to 6.3.0
+
+### Security
+- [#415] Fix the vulnerabilities of the Apereo CAS advisories from [2026-12-17](https://apereo.github.io/2026/12/17/vuln/) and [2026-12-30](https://apereo.github.io/2026/12/30/vuln/)
 
 ## [v8.0.5-4] - 2026-12-30
 ### Fixed

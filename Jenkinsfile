@@ -1,7 +1,7 @@
 #!groovy
 @Library([
   'pipe-build-lib',
-  'ces-build-lib@5.5.0',
+  'ces-build-lib@6.3.0',
   'dogu-build-lib'
 ]) _
 

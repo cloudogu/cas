@@ -5,6 +5,8 @@ Im Folgenden finden Sie die Release Notes für das CAS-Dogu.
 Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/ecosystem/operations-manual/dogus/cas/changelog).
 
 ## [Unreleased]
+### Security
+- Apereo CAS auf 8.0.7 aktualisiert (Sicherheitshinweise vom [17.12.2026](https://apereo.github.io/2026/12/17/vuln/) und [30.12.2026](https://apereo.github.io/2026/12/30/vuln/))
 
 ## [v8.0.5-4] - 2026-12-30
 ### Fixed
