@@ -38,7 +38,7 @@ RUN apk update && apk add wget && wget -O  "apache-tomcat-${TOMCAT_VERSION}.tar.
   && rm "apache-tomcat-${TOMCAT_VERSION}.tar"
 
 # registry.cloudogu.com/official/cas
-FROM registry.cloudogu.com/official/java:25.0.5-4 AS cas
+FROM registry.cloudogu.com/official/java:25.0.5-5 AS cas
 LABEL NAME="official/cas" \
       VERSION="8.0.5-4" \
       maintainer="hello@cloudogu.com"
